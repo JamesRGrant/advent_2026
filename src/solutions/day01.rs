@@ -36,7 +36,7 @@ impl Problem {
 mod test {
     use super::*;
     use crate::load_file;
-    const ANSWERS: [i64; 4] = [186276, 41573070, 193050, 171338496];
+    const ANSWERS: [i64; 4] = [186276, 193050, 41573070, 171338496];
 
     #[test] fn p1() { assert_eq!(Problem::new(&load_file("input/01_test.txt")).p1(), ANSWERS[0]); }
     #[test] fn p2() { assert_eq!(Problem::new(&load_file("input/01_test.txt")).p2(), ANSWERS[1]); }

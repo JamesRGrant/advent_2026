@@ -29,10 +29,13 @@ I enjoy making my code as fast as possible without resorting to unreadable code.
 
 These times are running arch linux (EndeavourOS) on an Intel i9 with 16 GB RAM:
 ```
-01: load/parse      in 464.430µs
- 1:            1177 in  18.072µs
- 2:            6768 in  28.546µs
-
+01: load/parse      in 125.698µs
+ 1:        41573070 in  33.000ns
+ 2:       171338496 in  41.000ns
+02: load/parse      in   3.995µs
+ 1:            3963 in   6.039µs
+ 2:            6427 in   6.572µs
+Total elapsed time:    171.277µs
 ```
 
 Three problmems are unfinished.
