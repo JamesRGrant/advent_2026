@@ -1,0 +1,21 @@
+[package]
+name = "advent_2026"
+version = "0.1.0"
+authors = ["James R. Grant"]
+description = "Rust implementation of coding challenges."
+repository = "https://github.com/JamesRGrant/advent_2026"
+readme = "README.md"
+license = "MIT"
+keywords = ["Advent of Code"]
+categories = ["rust-patterns"]
+edition = "2021"
+
+[dependencies]
+#nalgebra = "0.32"
+#good_lp = "1.7"
+#regex = "1"
+#petgraph = "0.6"
+
+# This is for profiling, remove if not using
+#[profile.release]
+#debug = true
