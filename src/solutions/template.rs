@@ -27,8 +27,8 @@ mod test {
     use crate::load_file;
     const ANSWERS: [i64; 4] = [0, 0, 0, 0]; // [test_p1, test_p2, real_p1, real_p2]
 
-    #[test] fn p1() { assert_eq!(Problem::new(&load_file("input/_t1.txt")).p1(), ANSWERS[0]); }
-    #[test] fn p2() { assert_eq!(Problem::new(&load_file("input/_t2.txt")).p2(), ANSWERS[1]); }
-    #[test] fn f1() { assert_eq!(Problem::new(&load_file("input/.txt")).p1(), ANSWERS[2]); }
-    #[test] fn f2() { assert_eq!(Problem::new(&load_file("input/.txt")).p2(), ANSWERS[3]); }
+    #[test] fn t1() { assert_eq!(Problem::new(&load_file("input/_t1.txt")).p1(), ANSWERS[0]); }
+    #[test] fn t2() { assert_eq!(Problem::new(&load_file("input/_t2.txt")).p2(), ANSWERS[1]); }
+    #[test] fn p1() { assert_eq!(Problem::new(&load_file("input/.txt")).p1(), ANSWERS[2]); }
+    #[test] fn p2() { assert_eq!(Problem::new(&load_file("input/.txt")).p2(), ANSWERS[3]); }
 }

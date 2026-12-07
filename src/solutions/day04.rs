@@ -64,12 +64,12 @@ impl Problem {
 mod test {
     use super::*;
     use crate::load_file;
-    const ANSWERS: [i64; 4] = [16, 16, 8064, 0]; // [test_p1, test_p2, real_p1, real_p2]
+    const ANSWERS: [i64; 4] = [16, 16, 8064, 1640]; // [test_p1, test_p2, real_p1, real_p2]
 
-    #[test] fn p1() { assert_eq!(Problem::new(&load_file("input/04_t1.txt")).p1(), ANSWERS[0]); }
-    #[test] fn p2() { assert_eq!(Problem::new(&load_file("input/04_t2.txt")).p2(), ANSWERS[1]); }
-    #[test] fn f1() { assert_eq!(Problem::new(&load_file("input/04.txt")).p1(), ANSWERS[2]); }
-    #[test] fn f2() { assert_eq!(Problem::new(&load_file("input/04.txt")).p2(), ANSWERS[3]); }
+    #[test] fn t1() { assert_eq!(Problem::new(&load_file("input/04_t1.txt")).p1(), ANSWERS[0]); }
+    #[test] fn t2() { assert_eq!(Problem::new(&load_file("input/04_t2.txt")).p2(), ANSWERS[1]); }
+    #[test] fn p1() { assert_eq!(Problem::new(&load_file("input/04.txt")).p1(), ANSWERS[2]); }
+    #[test] fn p2() { assert_eq!(Problem::new(&load_file("input/04.txt")).p2(), ANSWERS[3]); }
 
     //7240 too low
 }

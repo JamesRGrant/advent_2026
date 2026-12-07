@@ -11,6 +11,7 @@ categories = ["rust-patterns"]
 edition = "2021"
 
 [dependencies]
+itertools = "0.15.0"
 #nalgebra = "0.32"
 #good_lp = "1.7"
 #regex = "1"

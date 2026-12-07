@@ -9,10 +9,10 @@ impl Solve for Problem {
     /// Look for boxes bounded by '#'
     fn p1(&mut self) -> i64 {
         let mut count = 0;
-        for i in 0..self.grid.len() {
+        for i in 0..self.max_i {
             for j in 0..self.grid[i].len() {
                 if self.grid[i][j] == '#' {
-                    let min = usize::min(self.grid.len() - i, self.grid[0].len() - j);
+                    let min = usize::min(self.max_i - i, self.max_j - j);
                     // Increment ii & jj evenly from i,j for squares
                     for dij in 1..min {
                         if self.grid[i + dij][j] == '#'
@@ -31,14 +31,14 @@ impl Solve for Problem {
     /// Look for boxes bounded by '#', could be rotated
     fn p2(&mut self) -> i64 {
         let mut count = 0;
-        for i in 0..self.grid.len() {
+        for i in 0..self.max_i {
             for j in 0..self.grid[i].len() {
                 if self.grid[i][j] == '#' {
                     // Checking squares rotating right, so this is the top vertex if rotated
                     // The next vertex clockwise is always right and down
                     // Offset row 0 is the normal square to max of 1 less than the bottom
-                    for di in 0..(self.grid.len() - i - 1) {
-                        for dj in 1..(self.grid[0].len() - j) {
+                    for di in 0..(self.max_i - i - 1) {
+                        for dj in 1..(self.max_j - j) {
                             if j >= di {
                                 let right = self.inbound_value(i + di, j + dj);
                                 let left = self.inbound_value(i + dj, j - di);
@@ -67,7 +67,7 @@ impl Problem {
     }
 
     fn inbound_value(&self, i: usize, j: usize) -> Option<bool> {
-        if i < self.grid.len() && j < self.grid[0].len() {
+        if i < self.max_i && j < self.max_j {
             Some(self.grid[i][j] == '#')
         } else {
             None

@@ -97,8 +97,8 @@ mod test {
     use crate::load_file;
     const ANSWERS: [i64; 4] = [16, 32, 3963, 6427];
 
-    #[test] fn p1() { assert_eq!(Problem::new(&load_file("input/02_test.txt")).p1(), ANSWERS[0]); }
-    #[test] fn p2() { assert_eq!(Problem::new(&load_file("input/02_test.txt")).p2(), ANSWERS[1]); }
-    #[test] fn f1() { assert_eq!(Problem::new(&load_file("input/02.txt")).p1(), ANSWERS[2]); }
-    #[test] fn f2() { assert_eq!(Problem::new(&load_file("input/02.txt")).p2(), ANSWERS[3]); }
+    #[test] fn t1() { assert_eq!(Problem::new(&load_file("input/02_test.txt")).p1(), ANSWERS[0]); }
+    #[test] fn t2() { assert_eq!(Problem::new(&load_file("input/02_test.txt")).p2(), ANSWERS[1]); }
+    #[test] fn p1() { assert_eq!(Problem::new(&load_file("input/02.txt")).p1(), ANSWERS[2]); }
+    #[test] fn p2() { assert_eq!(Problem::new(&load_file("input/02.txt")).p2(), ANSWERS[3]); }
 }
