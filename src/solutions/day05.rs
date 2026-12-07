@@ -120,12 +120,12 @@ impl Problem {
 mod test {
     use super::*;
     use crate::load_file;
-    const ANSWERS: [i64; 4] = [4268, 35_332_647, 19_034, 0]; // [test_p1, test_p2, real_p1, real_p2]
+    const ANSWERS: [i64; 4] = [4268, 35_332_647, 19_034, 41_401_153]; // [test_p1, test_p2, real_p1, real_p2]
 
     #[test] fn t1() { assert_eq!(Problem::new(&load_file("input/05_t1.txt")).p1(), ANSWERS[0]); }
     #[test] fn t2() { assert_eq!(Problem::new(&load_file("input/05_t2.txt")).p2(), ANSWERS[1]); }
     #[test] fn p1() { assert_eq!(Problem::new(&load_file("input/05.txt")).p1(), ANSWERS[2]); }
-    // #[test] fn p2() { assert_eq!(Problem::new(&load_file("input/05.txt")).p2(), ANSWERS[3]); }
+    #[test] fn p2() { assert_eq!(Problem::new(&load_file("input/05.txt")).p2(), ANSWERS[3]); }
 
     // #[test] fn bksp() { assert_eq!(Problem::press("23".to_string(), &"bksp".to_string(),false), "2".to_string());}
     // #[test] fn oct() { assert_eq!(Problem::press("123".to_string(), &"oct".to_string(),false), "173".to_string());}
