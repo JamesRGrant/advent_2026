@@ -28,7 +28,7 @@ impl Solve for Problem {
             nums.extend(to_add);
         }
 
-        nums.iter().map(|&x| x as i64).sum::<i64>()
+        nums.iter().map(|&x| x.cast_signed()).sum::<i64>()
     }
 
     /// Run infinite operations (stop when no new), trim any numbers exceeding four digits, sum unique answers
@@ -49,14 +49,13 @@ impl Solve for Problem {
             }
         }
 
-        nums.iter().map(|&x| x as i64).sum::<i64>()
+        nums.iter().map(|&x| x.cast_signed()).sum::<i64>()
     }
 }
 impl Problem {
     pub fn new(data: &[String]) -> Self {
         let inst: Vec<String> = data[0]
-            .replace('[', "")
-            .replace(']', "")
+            .replace(['[', ']'], "")
             .split_whitespace()
             .map(str::to_owned)
             .collect();
@@ -84,9 +83,9 @@ impl Problem {
                         let num: u64 = s.trim().parse().expect("Not a valid number");
                         ops.push(Op::App(num));
                     } else {
-                        let num1: u64 = nums[0].trim().parse().expect("Not a valid number");
-                        let num2: u64 = nums[1].trim().parse().expect("Not a valid number");
-                        ops.push(Op::Rpl(num1, num2));
+                        let lhs: u64 = nums[0].trim().parse().expect("Not a valid number");
+                        let rhs: u64 = nums[1].trim().parse().expect("Not a valid number");
+                        ops.push(Op::Rpl(lhs, rhs));
                     }
                 }
             }
@@ -98,7 +97,7 @@ impl Problem {
     fn press_op(start: u64, op: &Op, limit_to_four: bool) -> u64 {
         let end = match op {
             Op::Bck => start / 10,
-            Op::Oct => format!("{:o}", start).parse().unwrap_or(0),
+            Op::Oct => format!("{start:o}").parse().unwrap_or(0),
             Op::Mul(num) => start * num,
             Op::Div(num) => start / num,
             Op::App(num) => start * 10 + num,

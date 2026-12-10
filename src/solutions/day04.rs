@@ -8,8 +8,8 @@ impl Solve for Problem {
     fn p1(&mut self) -> i64 {
         let mut instructions = 0;
         for line in &self.data {
-            for i in 1..line.len() + 1 {
-                if Problem::valid(&line, i) {
+            for i in 1..=line.len() {
+                if Problem::valid(line, i) {
                     // println!("{i}  {line}");
                     instructions += i;
                     break;
@@ -26,7 +26,7 @@ impl Solve for Problem {
         for line in &self.data {
             super_string.push_str(line);
         }
-        for i in 1..super_string.len() + 1 {
+        for i in 1..=super_string.len() {
             if Problem::valid(&super_string, i) {
                 return i.try_into().unwrap();
             }
@@ -39,7 +39,7 @@ impl Problem {
         Problem { data: data.to_vec() }
     }
 
-    pub fn valid(line: &String, len: usize) -> bool {
+    pub fn valid(line: &str, len: usize) -> bool {
         for i in 0..len {
             let mut inst = line.chars().nth(i).unwrap();
 
@@ -48,10 +48,8 @@ impl Problem {
                 let test = line.chars().nth(i).unwrap();
                 if inst == '?' {
                     inst = test;
-                } else if test != '?' {
-                    if test != inst {
-                        return false;
-                    }
+                } else if test != '?' && test != inst {
+                    return false;
                 }
             }
         }

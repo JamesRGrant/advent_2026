@@ -25,7 +25,7 @@ impl Solve for Problem {
                 }
             }
         }
-        count as i64
+        i64::from(count)
     }
 
     /// Look for boxes bounded by '#', could be rotated
@@ -52,7 +52,7 @@ impl Solve for Problem {
                 }
             }
         }
-        count as i64
+        i64::from(count)
     }
 }
 impl Problem {

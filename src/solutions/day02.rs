@@ -10,7 +10,7 @@ impl Solve for Problem {
         let mut pos = 0;
         let mut distance = 0;
 
-        for c in self.waypoints.iter() {
+        for c in &self.waypoints {
             let target = match *c {
                 'r' => 0,
                 'o' => 1,
@@ -21,7 +21,7 @@ impl Solve for Problem {
                 _ => panic!("Invalid character"),
             };
             let hop = (target + 6 - pos) % 6;
-            let hop = if hop == 0 { 6 } else { hop } as i64;
+            let hop = i64::from(if hop == 0 { 6 } else { hop });
             distance += hop;
             pos = target;
         }
@@ -32,7 +32,7 @@ impl Solve for Problem {
     /// Rearrange the waypoints to maximize the distance through the circular arrangement of characters
     fn p2(&mut self) -> i64 {
         let mut char_counts: Vec<i64> = [0; 6].to_vec();
-        for c in self.waypoints.iter() {
+        for c in &self.waypoints {
             let index = match *c {
                 'r' => 0,
                 'o' => 1,
@@ -64,21 +64,6 @@ impl Solve for Problem {
             pos -= 1;
         }
 
-        // let mut pos = 6;
-        // while pos > 1 {
-        //     // find the next
-        //     for i in (1..pos).rev() {
-        //         if char_counts[i] > 0 {
-        //             // First hop
-        //             distance += (6 - (pos - i)) as i64;
-        //             // The rest in this bucket
-        //             distance += (char_counts[i] - 1) * 6 as i64;
-        //             pos = i;
-        //             break;
-        //         }
-        //     }
-        // }
-        //6413 is too low
         distance
     }
 }

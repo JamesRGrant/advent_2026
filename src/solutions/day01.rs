@@ -27,7 +27,7 @@ impl Problem {
         let mut ranked: Vec<_> = frequencies.into_iter().collect();
         ranked.sort_unstable_by(|(id_a, count_a), (id_b, count_b)| count_b.cmp(count_a).then_with(|| id_a.cmp(id_b)));
 
-        Problem { data: ranked.to_vec() }
+        Problem { data: ranked.clone() }
     }
 }
 
@@ -36,7 +36,7 @@ impl Problem {
 mod test {
     use super::*;
     use crate::load_file;
-    const ANSWERS: [i64; 4] = [186276, 193050, 41573070, 171338496];
+    const ANSWERS: [i64; 4] = [186_276, 193_050, 41_573_070, 171_338_496];
 
     #[test] fn t1() { assert_eq!(Problem::new(&load_file("input/01_test.txt")).p1(), ANSWERS[0]); }
     #[test] fn t2() { assert_eq!(Problem::new(&load_file("input/01_test.txt")).p2(), ANSWERS[1]); }

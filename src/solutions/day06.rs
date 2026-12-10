@@ -1,82 +1,148 @@
 use crate::Solve;
-use petgraph::dot::{Config, Dot};
-use petgraph::graph::{NodeIndex, UnGraph};
-// use petgraph::visit::Bfs;
-use std::collections::{HashMap, HashSet};
-use std::fs;
+use std::collections::HashMap;
 
 pub struct Problem {
-    graph: UnGraph<u32, ()>,
-    node_indices: HashMap<u32, NodeIndex>,
+    grid: Vec<Vec<u32>>,
 }
+
+struct GridTransform {
+    matrix: [[i64; 2]; 2],
+    offset: (i64, i64),
+}
+
+impl GridTransform {
+    #[allow(clippy::type_complexity)]
+    fn from_anchors(anchors: &[((i64, i64), (i64, i64))]) -> Self {
+        let matrices = [
+            [[1, 0], [0, 1]],
+            [[1, 0], [0, -1]],
+            [[-1, 0], [0, 1]],
+            [[-1, 0], [0, -1]],
+            [[0, 1], [1, 0]],
+            [[0, 1], [-1, 0]],
+            [[0, -1], [1, 0]],
+            [[0, -1], [-1, 0]],
+        ];
+        let &(source, target) = anchors.first().expect("at least one anchor is required");
+        let mut matches = matrices.into_iter().filter_map(|matrix| {
+            let mut transform = Self { matrix, offset: (0, 0) };
+            let mapped = transform.to_grid(source);
+            transform.offset = (target.0 - mapped.0, target.1 - mapped.1);
+            anchors
+                .iter()
+                .all(|&(source, target)| transform.to_grid(source) == target)
+                .then_some(transform)
+        });
+        matches.next().expect("anchors do not describe a grid transform")
+    }
+
+    fn to_grid(&self, (x, y): (i64, i64)) -> (i64, i64) {
+        (
+            self.matrix[0][0] * x + self.matrix[0][1] * y + self.offset.0,
+            self.matrix[1][0] * x + self.matrix[1][1] * y + self.offset.1,
+        )
+    }
+
+    fn to_coordinates(&self, (row, col): (i64, i64)) -> (i64, i64) {
+        let row = row - self.offset.0;
+        let col = col - self.offset.1;
+        (
+            self.matrix[0][0] * row + self.matrix[1][0] * col,
+            self.matrix[0][1] * row + self.matrix[1][1] * col,
+        )
+    }
+}
+
 impl Solve for Problem {
     /// Find the middle of an orthogonal grid
     fn p1(&mut self) -> i64 {
-        let mut remaining = self.node_indices.clone();
-
-        // Start by finding all the borders (only 2 or 3 neighbors)
-        let mut to_remove = HashSet::new();
-        for idx in self.graph.node_indices() {
-            // let node_name = &self.graph[idx];
-            if self.graph.neighbors(idx).count() < 4 {
-                remaining.remove(&self.graph[idx]);
-                for neighbor_idx in self.graph.neighbors(idx) {
-                    to_remove.insert(neighbor_idx);
-                }
-            }
-        }
-
-        // OK, now find the neighbors, remove them, then repeat
-        while remaining.len() > 1 {
-            let mut next_remove = HashSet::new();
-            for &idx in &to_remove {
-                remaining.remove(&self.graph[idx]);
-                for neighbor_idx in self.graph.neighbors(idx) {
-                    next_remove.insert(neighbor_idx);
-                }
-            }
-            // to_remove.clesar();
-            to_remove = next_remove;
-        }
-
-        // Get the value of the remaining node
-        let remaining_node_value = *remaining.keys().next().unwrap();
-        remaining_node_value as i64
-        // let dot_output = format!("{:?}", Dot::with_config(&self.graph, &[Config::EdgeNoLabel]));
-        // println!("{}", dot_output);
-        // self.graph.node_count() as i64
+        i64::from(self.grid[self.grid.len() / 2][self.grid[0].len() / 2])
     }
 
-    /// Short Description
+    /// Transform into a new coordinate system and return a point
     fn p2(&mut self) -> i64 {
-        let dot_output = format!("{:?}", Dot::with_config(&self.graph, &[Config::EdgeNoLabel]));
-        fs::write("graph.dot", &dot_output).expect("Unable to write DOT file");
+        let grid_point = |id| {
+            let (row, col) = Problem::find(&self.grid, id);
+            (
+                i64::try_from(row).expect("grid row exceeds i64"),
+                i64::try_from(col).expect("grid column exceeds i64"),
+            )
+        };
+        let transform = GridTransform::from_anchors(&[
+            ((47, 30), grid_point(1)),
+            ((29, 59), grid_point(2)),
+            ((56, 35), grid_point(3)),
+        ]);
+        let (x, y) = transform.to_coordinates(grid_point(2026));
 
-        // println!("{}", dot_output);
-        0
+        x * 100 + y
     }
 }
 impl Problem {
-    pub fn new(data: &[String]) -> Self {
-        let mut graph = UnGraph::<u32, ()>::new_undirected();
-        let mut node_indices: HashMap<u32, NodeIndex> = HashMap::new();
+    fn find(grid: &[Vec<u32>], value: u32) -> (usize, usize) {
+        for (i, row) in grid.iter().enumerate() {
+            for (j, &cell) in row.iter().enumerate() {
+                if cell == value {
+                    return (i, j);
+                }
+            }
+        }
+        panic!("value not found in grid");
+    }
 
-        // Helper closure to get an existing node or insert a new one at runtime
-        let mut get_or_insert_node = |g: &mut UnGraph<u32, ()>, name: u32| -> NodeIndex {
-            *node_indices.entry(name).or_insert_with(|| g.add_node(name))
-        };
-        for line in data {
-            let parts: Vec<&str> = line.split('-').collect();
-            let targets: Vec<u32> = parts[1].split(',').map(|s| s.trim().parse().unwrap()).collect();
-            let source: u32 = parts[0].trim().parse().unwrap();
-            let source_index = get_or_insert_node(&mut graph, source);
-            for &target in &targets {
-                let target_index = get_or_insert_node(&mut graph, target);
-                graph.add_edge(source_index, target_index, ());
+    fn build_grid(map: &HashMap<u32, Vec<u32>>) -> Vec<Vec<u32>> {
+        let width = map.len().isqrt();
+        let mut grid = vec![vec![0; width]; width];
+        let (&corner, neighbors) = map
+            .iter()
+            .find(|(_, neighbors)| neighbors.len() == 2)
+            .expect("grid has no corner");
+        grid[0][0] = corner;
+        grid[0][1] = neighbors[0];
+        grid[1][0] = neighbors[1];
+
+        for i in 2..width {
+            for (row, col, previous, current) in [
+                (0, i, grid[0][i - 2], grid[0][i - 1]),
+                (i, 0, grid[i - 2][0], grid[i - 1][0]),
+            ] {
+                grid[row][col] = *map[&current]
+                    .iter()
+                    .find(|&&node| node != previous && map[&node].len() < 4)
+                    .expect("grid boundary is incomplete");
             }
         }
 
-        Problem { graph, node_indices }
+        for row in 1..width {
+            for col in 1..width {
+                let above = grid[row - 1][col];
+                let left = grid[row][col - 1];
+                let diagonal = grid[row - 1][col - 1];
+                grid[row][col] = *map[&left]
+                    .iter()
+                    .find(|&&node| node != diagonal && map[&above].contains(&node))
+                    .expect("grid interior is incomplete");
+            }
+        }
+        grid
+    }
+
+    pub fn new(data: &[String]) -> Self {
+        let mut map: HashMap<u32, Vec<u32>> = HashMap::new();
+
+        for line in data {
+            let parts: Vec<&str> = line.split('-').collect();
+            let source: u32 = parts[0].trim().parse().unwrap();
+            let targets: Vec<u32> = parts[1].split(',').map(|s| s.trim().parse().unwrap()).collect();
+
+            for &target in &targets {
+                map.entry(source).or_default().push(target);
+                map.entry(target).or_default().push(source);
+            }
+        }
+        let grid = Problem::build_grid(&map);
+
+        Problem { grid }
     }
 }
 
@@ -85,10 +151,50 @@ impl Problem {
 mod test {
     use super::*;
     use crate::load_file;
-    const ANSWERS: [i64; 4] = [6, 0, 1079, 0]; // [test_p1, test_p2, real_p1, real_p2]
+    const ANSWERS: [i64; 4] = [6, 0, 1079, 3140]; // [test_p1, test_p2, real_p1, real_p2]
 
     #[test] fn t1() { assert_eq!(Problem::new(&load_file("input/06_t1.txt")).p1(), ANSWERS[0]); }
-//     #[test] fn t2() { assert_eq!(Problem::new(&load_file("input/06_t2.txt")).p2(), ANSWERS[1]); }
+    // #[test] fn t2() { assert_eq!(Problem::new(&load_file("input/06_t2.txt")).p2(), ANSWERS[1]); }
     #[test] fn p1() { assert_eq!(Problem::new(&load_file("input/06.txt")).p1(), ANSWERS[2]); }
-//     #[test] fn p2() { assert_eq!(Problem::new(&load_file("input/06.txt")).p2(), ANSWERS[3]); }
+    #[test] fn p2() { assert_eq!(Problem::new(&load_file("input/06.txt")).p2(), ANSWERS[3]); }
+
+
+    #[test]
+    fn transforms_points_in_both_directions() {
+        let anchors = [
+            ((47, 30), (13, 36)),
+            ((29, 59), (31, 7)),
+            ((56, 35), (4, 31)),
+        ];
+        let transform = GridTransform::from_anchors(&anchors);
+        for (source, target) in anchors {
+            assert_eq!(transform.to_grid(source), target);
+            assert_eq!(transform.to_coordinates(target), source);
+        }
+        assert_eq!(transform.to_coordinates((29, 26)), (31, 40));
+    }
+
+    #[test]
+    fn transforms_swapped_axes() {
+        let anchors = [
+            ((0, 0), (10, 20)),
+            ((2, 1), (11, 18)),
+            ((1, 3), (13, 19)),
+        ];
+        let transform = GridTransform::from_anchors(&anchors);
+        assert_eq!(transform.to_grid((4, 5)), (15, 16));
+        assert_eq!(transform.to_coordinates((15, 16)), (4, 5));
+    }
+
+    #[test]
+    #[should_panic(expected = "anchors do not describe a grid transform")]
+    fn rejects_inconsistent_anchors() {
+        GridTransform::from_anchors(&[((0, 0), (0, 0)), ((1, 0), (2, 0))]);
+    }
+
+    #[test]
+    #[should_panic(expected = "anchors do not uniquely determine a grid transform")]
+    fn rejects_ambiguous_anchors() {
+        GridTransform::from_anchors(&[((0, 0), (0, 0)), ((1, 1), (1, 1))]);
+    }
 }
